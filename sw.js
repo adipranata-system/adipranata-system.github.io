@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aps-hub-v3.3';
+const CACHE_NAME = 'aps-hub-v3.3.1';
 const SHELL_ASSETS = [
   './',
   './index.html',
