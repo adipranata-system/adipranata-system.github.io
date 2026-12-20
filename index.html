@@ -4,22 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Adi Pranata Systems Hub | Enterprise Portal</title>
-  
-  <!-- PWA Meta Tags & Theme Color -->
+
+  <!-- Inline Theme Init (Mencegah kedipan/FOUC sebelum Tailwind & body dimuat) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("adpr_theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var isDark = saved === "dark" || (!saved && prefersDark);
+        document.documentElement.classList.toggle("dark", isDark);
+        document.documentElement.setAttribute("data-theme-init", isDark ? "dark" : "light");
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- PWA Meta Tags, Favicon & Icons -->
   <meta name="theme-color" content="#030712" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Adi Systems" />
-  <link rel="apple-touch-icon" href="https://placehold.co/192x192/2563eb/ffffff?text=APS" />
+  <meta name="apple-mobile-web-app-title" content="AP Systems" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpolygon points='32,14 48,23 32,32 16,23' fill='%23fff'/%3E%3Cpolyline points='16,35 32,44 48,35' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='16,44 32,53 48,44' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome 6 Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -47,8 +64,9 @@
           }
         }
       }
-    }
+    };
   </script>
+
   <style>
     ::-webkit-scrollbar {
       width: 8px;
@@ -69,6 +87,13 @@
     }
     .dark ::-webkit-scrollbar-thumb:hover {
       background: #475569;
+    }
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
     .glass-card {
       background: rgba(255, 255, 255, 0.85);
@@ -97,144 +122,145 @@
 <body class="bg-surface-50 text-slate-800 dark:bg-surface-900 dark:text-slate-100 min-h-screen font-sans selection:bg-blue-600 selection:text-white flex flex-col antialiased transition-colors duration-200">
 
   <!-- Background Ambient Glow -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
     <div class="absolute -top-40 left-1/4 w-96 h-96 bg-blue-500/10 dark:bg-blue-600/10 rounded-full blur-3xl"></div>
     <div class="absolute top-1/3 -right-20 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl"></div>
     <div class="absolute bottom-10 left-10 w-96 h-96 bg-indigo-500/10 dark:bg-indigo-600/10 rounded-full blur-3xl"></div>
   </div>
 
   <!-- Notification Toast Container -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none max-w-[calc(100vw-3rem)]"
+  >
     <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-2xl">
-      <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
+      <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-500 text-lg shrink-0" aria-hidden="true"></i>
       <span id="toast-message" class="text-sm font-medium">Berhasil</span>
     </div>
   </div>
 
   <!-- Header Navigation -->
-  <header class="relative z-10 border-b border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/70 backdrop-blur-md sticky top-0 transition-colors duration-200">
+  <header class="relative z-20 border-b border-slate-200 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/70 backdrop-blur-md sticky top-0 transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[4.25rem] sm:h-20 py-2 sm:py-0 flex items-center justify-between gap-2 sm:gap-4">
-      
-      <!-- Brand Logo & Identity (Secret Knock pada teks "Adi Pranata Systems") -->
+
+      <!-- Brand Logo & Identity (Secret Knock 3x pada teks "Adi Pranata Systems") -->
       <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-        <div class="h-9 w-9 sm:h-11 sm:w-11 shrink-0 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center shadow-md sm:shadow-lg shadow-blue-500/20 ring-1 ring-white/20 select-none">
+        <div class="h-9 w-9 sm:h-11 sm:w-11 shrink-0 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center shadow-md sm:shadow-lg shadow-blue-500/20 ring-1 ring-white/20 select-none" aria-hidden="true">
           <i class="fa-solid fa-cubes-stacked text-white text-sm sm:text-lg"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 sm:gap-2">
-            <!-- Teks pemicu ketuk 3x rahasia -->
-            <span 
-              id="brand-title" 
-              onclick="handleBrandSecretTap()" 
+            <span
+              id="brand-title"
               class="font-bold text-sm sm:text-base md:text-lg tracking-tight text-slate-900 dark:text-white truncate cursor-pointer select-none active:scale-[0.98] transition-transform"
               title="Adi Pranata Systems"
             >
               Adi Pranata Systems
             </span>
-            <span class="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">v3.2</span>
+            <span id="app-version-badge" class="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">v3.3</span>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5">
             <p class="hidden sm:inline text-xs text-slate-500 dark:text-slate-400 shrink-0">Pusat Akses Sistem Kerja</p>
-            <span class="hidden sm:inline text-slate-400 text-xs">&bull;</span>
-            
-            <!-- Role Badge Container (Terkunci untuk Divisi, Aktif untuk Master) -->
-            <div id="role-badge-container">
-              <!-- Rendered via JS -->
-            </div>
+            <span class="hidden sm:inline text-slate-400 text-xs" aria-hidden="true">&bull;</span>
+            <div id="role-badge-container"></div>
           </div>
         </div>
       </div>
 
-      <!-- Actions: Role Switcher (Master Only), Lock Master Button, Theme Toggle, Install PWA & Live Clock -->
+      <!-- Actions -->
       <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
-        <!-- Live Clock & Status (Desktop) -->
+        <!-- Live Clock (Desktop, dikunci ke WIB / Asia/Jakarta) -->
         <div class="hidden lg:flex items-center gap-3 border-r border-slate-200 dark:border-slate-800 pr-4">
           <div class="text-right">
-            <div id="live-clock" class="text-xs font-semibold tracking-wide text-slate-800 dark:text-slate-200">00:00:00 WIB</div>
-            <div id="live-date" class="text-[10px] text-slate-500 dark:text-slate-400">Senin, 1 Jan 2026</div>
+            <div id="live-clock" class="text-xs font-semibold tracking-wide text-slate-800 dark:text-slate-200 tabular-nums">--:--:-- WIB</div>
+            <div id="live-date" class="text-[10px] text-slate-500 dark:text-slate-400">-</div>
           </div>
         </div>
 
         <!-- Role Switcher Button (Master Only) -->
-        <button 
+        <button
           id="role-switch-btn"
-          onclick="openRoleModal()"
+          type="button"
           class="hidden items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/80 transition-all shadow-sm"
           title="Kelola & Salin Tautan Divisi"
         >
-          <i class="fa-solid fa-users-gear text-blue-500"></i>
+          <i class="fa-solid fa-users-gear text-blue-500" aria-hidden="true"></i>
           <span>Kelola Divisi</span>
         </button>
 
-        <!-- Lock Master Button (Muncul jika sedang aktif sebagai Master untuk mengunci kembali portal) -->
-        <button 
+        <!-- Lock Master Button (Master Only) -->
+        <button
           id="master-lock-btn"
-          onclick="lockMasterSession()"
+          type="button"
           class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-all shadow-sm"
-          title="Kunci Akses Master & Logout"
+          title="Keluar dari Mode Master"
         >
-          <i class="fa-solid fa-lock text-amber-500 text-xs"></i>
+          <i class="fa-solid fa-lock text-amber-500 text-xs" aria-hidden="true"></i>
           <span class="hidden sm:inline">Kunci Portal</span>
         </button>
 
         <!-- PWA Install Button (Dynamic) -->
-        <button 
-          id="pwa-install-btn" 
+        <button
+          id="pwa-install-btn"
+          type="button"
           class="hidden items-center justify-center h-8 w-8 sm:h-auto sm:w-auto sm:px-3 sm:py-2 rounded-xl text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/30 hover:bg-blue-100 dark:hover:bg-blue-500/20 transition-all shadow-sm shrink-0"
           title="Install Portal sebagai Aplikasi"
+          aria-label="Install Aplikasi"
         >
-          <i class="fa-solid fa-download"></i>
+          <i class="fa-solid fa-download" aria-hidden="true"></i>
           <span class="hidden md:inline ml-1.5">Install App</span>
         </button>
 
-        <!-- Hard Refresh / Sync Portal Button (Memuat ulang modul terbaru di PWA) -->
-        <button 
-          id="refresh-portal-btn" 
-          onclick="hardRefreshPortal()"
-          class="h-8 w-8 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 transition-all shadow-sm shrink-0 active:scale-95" 
+        <!-- Hard Refresh / Sync Portal Button -->
+        <button
+          id="refresh-portal-btn"
+          type="button"
+          class="h-8 w-8 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/80 transition-all shadow-sm shrink-0 active:scale-95"
           title="Muat Ulang & Sinkronkan Modul Terbaru"
           aria-label="Muat Ulang Portal"
         >
-          <i id="refresh-portal-icon" class="fa-solid fa-arrows-rotate text-xs sm:text-sm"></i>
+          <i id="refresh-portal-icon" class="fa-solid fa-arrows-rotate text-xs sm:text-sm" aria-hidden="true"></i>
         </button>
 
         <!-- Theme Toggle Button -->
-        <button 
-          id="theme-toggle" 
-          class="h-8 w-8 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-400 border border-slate-200 dark:border-slate-700/80 transition-all shadow-sm shrink-0" 
+        <button
+          id="theme-toggle"
+          type="button"
+          class="h-8 w-8 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-400 border border-slate-200 dark:border-slate-700/80 transition-all shadow-sm shrink-0"
           title="Ganti Tema (Dark / Light)"
           aria-label="Ganti Tema"
         >
-          <i id="theme-toggle-icon" class="fa-solid fa-sun text-sm sm:text-base"></i>
+          <i id="theme-toggle-icon" class="fa-solid fa-sun text-sm sm:text-base" aria-hidden="true"></i>
         </button>
       </div>
-
     </div>
   </header>
 
-  <!-- Role Notice Banner (Terkunci saat dibuka oleh tim divisi) -->
-  <div id="role-notice-banner" class="hidden bg-slate-900 border-b border-slate-800 text-slate-200 text-xs py-2 px-4 shadow-sm">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
+  <!-- Role Notice Banner (Saat portal difilter ke divisi tertentu) -->
+  <div id="role-notice-banner" class="hidden bg-slate-900 border-b border-slate-800 text-slate-200 text-xs py-2 px-4 shadow-sm relative z-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-1">
       <div class="flex items-center gap-2">
-        <i class="fa-solid fa-lock text-amber-400 text-xs"></i>
-        <span>Portal Terkunci: <strong id="role-banner-title" class="text-white font-semibold">Divisi</strong>. Hanya menampilkan modul resmi sesuai wewenang tugas Anda.</span>
+        <i class="fa-solid fa-filter text-amber-400 text-xs shrink-0" aria-hidden="true"></i>
+        <span>Tampilan Divisi: <strong id="role-banner-title" class="text-white font-semibold">Divisi</strong>. Menampilkan daftar modul sesuai kategori tugas Anda.</span>
       </div>
       <div class="text-[11px] text-slate-400 flex items-center gap-1 font-mono">
-        <i class="fa-solid fa-shield-halved text-emerald-400"></i> Mode Terverifikasi
+        <i class="fa-solid fa-layer-group text-emerald-400" aria-hidden="true"></i> Mode Filter Divisi
       </div>
     </div>
   </div>
 
   <!-- Main Content Container -->
   <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
-    
-    <!-- Hero / Welcome Banner (Lebih Ramping agar Kartu Langsung Terlihat) -->
-    <div class="mb-6 sm:mb-7 rounded-2xl bg-gradient-to-r from-blue-50/80 via-white to-slate-50 border border-slate-200 dark:from-slate-800/80 dark:via-slate-800/40 dark:to-slate-900/60 dark:border-slate-700/60 p-4 sm:p-6 backdrop-blur-md relative overflow-hidden shadow-sm transition-colors duration-200">
-      <div class="absolute -right-8 -bottom-8 w-44 h-44 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+    <!-- Hero / Welcome Banner -->
+    <section class="mb-6 sm:mb-7 rounded-2xl bg-gradient-to-r from-blue-50/80 via-white to-slate-50 border border-slate-200 dark:from-slate-800/80 dark:via-slate-800/40 dark:to-slate-900/60 dark:border-slate-700/60 p-4 sm:p-6 backdrop-blur-md relative overflow-hidden shadow-sm transition-colors duration-200">
+      <div class="absolute -right-8 -bottom-8 w-44 h-44 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" aria-hidden="true"></div>
       <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="max-w-2xl">
           <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight" id="hero-title">
-            Pusat Akses Sistem & Aplikasi
+            Pusat Akses Sistem &amp; Aplikasi
           </h1>
           <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed" id="hero-subtitle">
             Satu pintu masuk terintegrasi untuk monitoring gudang, pelaporan breakdown workshop, dan seleksi rekrutmen tim KTC.
@@ -243,81 +269,103 @@
 
         <!-- Quick Summary Metrics -->
         <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <div class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 text-center min-w-[82px] sm:min-w-[90px] shadow-sm">
+          <div class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 text-center min-w-[82px] sm:min-w-[96px] shadow-sm">
             <span id="metric-accessible" class="text-base sm:text-xl font-bold text-blue-600 dark:text-blue-400">0</span>
             <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium">Modul Aktif</p>
           </div>
-          <div class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 text-center min-w-[82px] sm:min-w-[90px] shadow-sm">
-            <span id="metric-role" class="text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mt-0.5 sm:mt-1">LOCKED</span>
-            <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 sm:mt-1">Otoritas Akses</p>
+          <div class="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700/70 text-center min-w-[96px] sm:min-w-[110px] shadow-sm">
+            <span id="metric-role" class="text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mt-0.5 sm:mt-1 truncate max-w-[130px]">FILTERED</span>
+            <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 sm:mt-1">Tampilan Aktif</p>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Section: Paling Sering Digunakan (Otomatis hanya tampil jika modul > 4 agar tidak duplikat) -->
-    <div id="frequent-section" class="mb-7 hidden">
+    <!-- Section: Paling Sering Digunakan -->
+    <section id="frequent-section" class="mb-7 hidden" aria-labelledby="frequent-heading">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2">
-          <div class="h-6 w-6 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center text-xs">
+          <div class="h-6 w-6 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center text-xs" aria-hidden="true">
             <i class="fa-solid fa-fire-flame-curved"></i>
           </div>
-          <h2 class="text-xs sm:text-sm font-bold tracking-wider uppercase text-slate-700 dark:text-slate-300">
+          <h2 id="frequent-heading" class="text-xs sm:text-sm font-bold tracking-wider uppercase text-slate-700 dark:text-slate-300">
             Sering Digunakan
           </h2>
           <span class="text-xs text-slate-400 font-normal hidden sm:inline">(Riwayat klik)</span>
         </div>
-        <button 
-          onclick="clearClickStats()" 
-          class="text-[11px] text-slate-400 hover:text-rose-500 transition-colors flex items-center gap-1"
+        <button
+          id="reset-stats-btn"
+          type="button"
+          class="text-[11px] text-slate-400 hover:text-rose-500 transition-colors flex items-center gap-1 px-2 py-1 rounded-lg"
           title="Reset statistik penggunaan"
         >
-          <i class="fa-solid fa-arrow-rotate-left"></i> Reset
+          <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
+          <span id="reset-stats-label">Reset</span>
         </button>
       </div>
-      <div id="frequent-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        <!-- Rendered dynamically -->
-      </div>
-    </div>
+      <div id="frequent-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
 
-    <!-- Controls: Category Filter Bar & Desktop View Mode Toggle -->
-    <div class="mb-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-      <!-- Filter Category Pills (Smart Filter: only shows relevant categories) -->
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" id="category-filters">
-        <!-- Rendered dynamically -->
-      </div>
-
-      <!-- View Mode Switcher: Cards vs Table (Hanya tampil di Desktop/Tablet, HP otomatis App Launcher 2 Kolom) -->
-      <div class="hidden sm:flex items-center gap-2 shrink-0">
-        <div class="inline-flex rounded-xl bg-slate-200/70 dark:bg-slate-800/80 p-1 border border-slate-300/60 dark:border-slate-700/60 shadow-inner">
-          <button 
-            id="view-grid-btn" 
-            onclick="setViewMode('grid')" 
-            class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
-            title="Tampilan Kartu (Grid)"
+    <!-- Controls: Search Bar, Category Filter Bar & Desktop View Mode Toggle -->
+    <div class="mb-6 space-y-3">
+      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-md">
+          <label for="search-input" class="sr-only">Cari modul sistem</label>
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none" aria-hidden="true"></i>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Cari modul, fitur, atau tag... (tekan /)"
+            autocomplete="off"
+            class="w-full pl-9 pr-9 py-2.5 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/60 focus:border-blue-500 shadow-sm transition-all"
+          />
+          <button
+            id="search-clear-btn"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 h-6 w-6 rounded-lg items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+            title="Bersihkan pencarian"
+            aria-label="Bersihkan pencarian"
           >
-            <i class="fa-solid fa-grip"></i>
-            <span>Grid Card</span>
-          </button>
-          <button 
-            id="view-table-btn" 
-            onclick="setViewMode('table')" 
-            class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-            title="Tampilan Tabel Ringkas (Compact Table)"
-          >
-            <i class="fa-solid fa-list-ul"></i>
-            <span>Compact List</span>
+            <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
           </button>
         </div>
+
+        <!-- View Mode Switcher: Desktop/Tablet Only -->
+        <div class="hidden sm:flex items-center justify-end gap-2 shrink-0">
+          <div class="inline-flex rounded-xl bg-slate-200/70 dark:bg-slate-800/80 p-1 border border-slate-300/60 dark:border-slate-700/60 shadow-inner" role="group" aria-label="Mode tampilan">
+            <button
+              id="view-grid-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
+              title="Tampilan Kartu (Grid)"
+              aria-pressed="true"
+            >
+              <i class="fa-solid fa-grip" aria-hidden="true"></i>
+              <span>Grid Card</span>
+            </button>
+            <button
+              id="view-table-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              title="Tampilan Tabel Ringkas (Compact List)"
+              aria-pressed="false"
+            >
+              <i class="fa-solid fa-list-ul" aria-hidden="true"></i>
+              <span>Compact List</span>
+            </button>
+          </div>
+        </div>
       </div>
+
+      <!-- Filter Category Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none" id="category-filters" role="tablist" aria-label="Filter kategori modul"></div>
     </div>
 
     <!-- Main Container for App Launcher Cards or Table -->
     <div id="systems-container">
-      <!-- Grid Container: 2 Kolom ala App Launcher di HP, 3 Kolom di Desktop -->
-      <div id="systems-grid" class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
-        <!-- Rendered dynamically -->
-      </div>
+      <!-- Grid Container: 2 Kolom di HP, 3 Kolom di Desktop -->
+      <div id="systems-grid" class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5"></div>
 
       <!-- Table/List Container (Desktop Only) -->
       <div id="systems-table-wrap" class="hidden overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-800/60 backdrop-blur-md shadow-sm">
@@ -325,214 +373,286 @@
           <table class="w-full text-left text-sm">
             <thead class="bg-slate-100/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <tr>
-                <th scope="col" class="py-3.5 px-4">Nama Sistem & Kategori</th>
+                <th scope="col" class="py-3.5 px-4">Nama Sistem &amp; Kategori</th>
                 <th scope="col" class="py-3.5 px-4 hidden md:table-cell">Deskripsi Singkat</th>
                 <th scope="col" class="py-3.5 px-4 text-center">Akses Cepat</th>
               </tr>
             </thead>
-            <tbody id="systems-table-body" class="divide-y divide-slate-200 dark:divide-slate-800/60">
-              <!-- Rendered dynamically -->
-            </tbody>
+            <tbody id="systems-table-body" class="divide-y divide-slate-200 dark:divide-slate-800/60"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- Empty State Warning if filter has no results -->
+    <!-- Empty State -->
     <div id="empty-state" class="hidden py-16 text-center">
-      <div class="h-16 w-16 mx-auto mb-4 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-400 text-2xl border border-slate-200 dark:border-slate-700 shadow-sm">
-        <i class="fa-solid fa-lock"></i>
+      <div class="h-16 w-16 mx-auto mb-4 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-400 text-2xl border border-slate-200 dark:border-slate-700 shadow-sm" aria-hidden="true">
+        <i id="empty-state-icon" class="fa-solid fa-magnifying-glass"></i>
       </div>
       <h3 class="text-base font-semibold text-slate-800 dark:text-slate-200">Tidak ada modul yang cocok</h3>
-      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto" id="empty-state-text">Modul tidak tersedia dalam wewenang divisi ini atau kategori yang dipilih.</p>
-      <button onclick="resetFilters()" class="mt-4 px-4 py-2 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 border border-blue-200 dark:border-blue-500/30 rounded-xl transition-all">
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto" id="empty-state-text">Modul tidak tersedia dalam divisi ini atau filter yang dipilih.</p>
+      <button
+        id="reset-filters-btn"
+        type="button"
+        class="mt-4 px-4 py-2 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-500/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 border border-blue-200 dark:border-blue-500/30 rounded-xl transition-all"
+      >
         Tampilkan Semua Modul
       </button>
     </div>
-
   </main>
 
-  <!-- Footer with Clickable LinkedIn Link -->
+  <!-- Footer -->
   <footer class="relative z-10 border-t border-slate-200 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/60 py-6 text-xs text-slate-500 dark:text-slate-400 transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-2">
-        <span class="inline-block w-2 h-2 rounded-full bg-blue-500"></span>
+        <span class="inline-block w-2 h-2 rounded-full bg-blue-500" aria-hidden="true"></span>
         <span>
-          Built by 
-          <a 
-            href="https://www.linkedin.com/in/adi-pranata-86449658/" 
-            target="_blank" 
-            rel="noopener noreferrer" 
+          Built by
+          <a
+            href="https://www.linkedin.com/in/adi-pranata-86449658/"
+            target="_blank"
+            rel="noopener noreferrer"
             class="font-semibold text-slate-800 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 underline underline-offset-4 decoration-blue-500/40 hover:decoration-blue-500 transition-all inline-flex items-center gap-1.5"
             title="Lihat Profil LinkedIn Adi Pranata"
           >
             <span>Adi Pranata</span>
-            <i class="fa-brands fa-linkedin text-[#0a66c2] text-xs"></i>
-          </a> 
+            <i class="fa-brands fa-linkedin text-[#0a66c2] text-xs" aria-hidden="true"></i>
+          </a>
           &bull; Internal Systems Registry
         </span>
       </div>
       <div class="flex items-center gap-4">
-        <span>Protected Architecture</span>
-        <span>&bull;</span>
-        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
-          Kembali ke atas <i class="fa-solid fa-arrow-up ml-1"></i>
+        <span id="footer-year">2026</span>
+        <span aria-hidden="true">&bull;</span>
+        <button id="scroll-top-btn" type="button" class="hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+          Kembali ke atas <i class="fa-solid fa-arrow-up ml-1" aria-hidden="true"></i>
         </button>
       </div>
     </div>
   </footer>
 
-  <!-- Modal: Master Unlock Prompt (Secret 3-Tap Easter Egg) -->
-  <div id="master-unlock-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <!-- Modal: Master Unlock Prompt (Secret 3-Tap Trigger) -->
+  <div
+    id="master-unlock-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="master-modal-title"
+    class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4"
+  >
     <div id="master-modal-box" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl relative transition-transform">
-      <button onclick="closeMasterUnlockModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white p-2">
-        <i class="fa-solid fa-xmark text-lg"></i>
+      <button
+        id="close-master-modal-btn"
+        type="button"
+        class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white p-2 rounded-lg"
+        aria-label="Tutup dialog otorisasi"
+      >
+        <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
       </button>
 
       <div class="flex items-center gap-3 mb-4">
-        <div class="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-xl shadow-inner">
+        <div class="w-11 h-11 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-xl shadow-inner shrink-0" aria-hidden="true">
           <i class="fa-solid fa-key"></i>
         </div>
         <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Otorisasi Master</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Pintu Masuk Terenkripsi Pemilik Sistem</p>
+          <h3 id="master-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Mode Pengelola (Master)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Masukkan PIN untuk mengelola tampilan divisi</p>
         </div>
       </div>
 
-      <div class="space-y-4 my-2">
+      <form id="master-pin-form" class="space-y-4 my-2">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Masukkan Kata Sandi / PIN Master:</label>
+          <label for="master-pin-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Kata Sandi / PIN Master:</label>
           <div class="relative">
-            <input 
-              type="password" 
-              id="master-pin-input" 
-              placeholder="••••••••••••" 
+            <input
+              type="password"
+              id="master-pin-input"
+              placeholder="••••••••••••"
+              autocomplete="current-password"
               class="w-full px-3.5 py-2.5 pr-10 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
             />
-            <button 
-              type="button" 
-              onclick="togglePinVisibility()" 
+            <button
+              id="toggle-pin-btn"
+              type="button"
               class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1"
               title="Lihat / Sembunyikan Sandi"
+              aria-label="Lihat atau sembunyikan kata sandi"
             >
-              <i id="pin-eye-icon" class="fa-regular fa-eye text-xs"></i>
+              <i id="pin-eye-icon" class="fa-regular fa-eye text-xs" aria-hidden="true"></i>
             </button>
           </div>
-          <p id="master-pin-error" class="hidden text-xs text-rose-500 mt-1.5 font-medium flex items-center gap-1">
-            <i class="fa-solid fa-circle-exclamation"></i> Kata sandi tidak cocok. Akses ditolak!
+          <p id="master-pin-error" class="hidden text-xs text-rose-500 mt-1.5 font-medium flex items-center gap-1" role="alert">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span>Kata sandi tidak cocok. Akses ditolak!</span>
           </p>
         </div>
 
-        <button 
-          onclick="submitMasterPin()" 
+        <button
+          type="submit"
           class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2"
         >
-          <i class="fa-solid fa-unlock-keyhole"></i>
-          <span>Buka Akses Master</span>
+          <i class="fa-solid fa-unlock-keyhole" aria-hidden="true"></i>
+          <span>Buka Mode Master</span>
         </button>
-      </div>
+      </form>
 
       <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-center">
-        <span class="text-[11px] text-slate-400 font-mono flex items-center justify-center gap-1">
-          <i class="fa-solid fa-shield-halved text-emerald-500"></i> Validasi Kriptografi Terenkripsi
+        <span class="text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-circle-info text-blue-500" aria-hidden="true"></i>
+          <span>Kontrol tampilan sisi klien (portal launcher)</span>
         </span>
       </div>
     </div>
   </div>
 
   <!-- Modal: Role Selector & Shareable URL Generator (Master Only) -->
-  <div id="role-modal" class="fixed inset-0 z-50 bg-black/60 dark:bg-black/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-      <button onclick="closeRoleModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white p-2">
-        <i class="fa-solid fa-xmark text-lg"></i>
+  <div
+    id="role-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="role-modal-title"
+    class="fixed inset-0 z-50 bg-black/60 dark:bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4"
+  >
+    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] flex flex-col">
+      <button
+        id="close-role-modal-btn"
+        type="button"
+        class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white p-2 rounded-lg"
+        aria-label="Tutup dialog kelola divisi"
+      >
+        <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
       </button>
-      <div class="flex items-center gap-3 mb-4">
-        <div class="w-10 h-10 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg">
+
+      <div class="flex items-center gap-3 mb-4 shrink-0 pr-8">
+        <div class="w-10 h-10 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg shrink-0" aria-hidden="true">
           <i class="fa-solid fa-crown text-amber-500"></i>
         </div>
         <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Kelola & Bagikan Tautan Divisi</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Pilih profil untuk menguji atau menyalin tautan tim.</p>
+          <h3 id="role-modal-title" class="text-base font-bold text-slate-900 dark:text-white">Kelola &amp; Bagikan Tautan Divisi</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Klik divisi untuk melihat pratinjau, atau salin link langsung.</p>
         </div>
       </div>
 
-      <div class="space-y-2.5 my-4" id="role-option-list">
-        <!-- Populated dynamically -->
-      </div>
+      <div class="space-y-2.5 my-2 overflow-y-auto pr-1" id="role-option-list"></div>
 
-      <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
-        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tautan Terkunci untuk Dibagikan ke Tim:</label>
+      <div class="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700 shrink-0">
+        <label for="shareable-role-link" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Tautan untuk Tampilan Aktif:</label>
         <div class="flex items-center gap-2">
-          <input 
-            type="text" 
-            id="shareable-role-link" 
-            readonly 
-            class="w-full text-xs bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 text-slate-600 dark:text-slate-300 font-mono select-all" 
+          <input
+            type="text"
+            id="shareable-role-link"
+            readonly
+            class="w-full text-xs bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-2 text-slate-600 dark:text-slate-300 font-mono select-all"
           />
-          <button 
-            onclick="copyShareableRoleLink()" 
+          <button
+            id="copy-active-role-link-btn"
+            type="button"
             class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-medium shrink-0 flex items-center gap-1.5"
             title="Salin Tautan Divisi"
           >
-            <i class="fa-regular fa-copy"></i>
+            <i class="fa-regular fa-copy" aria-hidden="true"></i>
             <span>Salin</span>
           </button>
         </div>
-        <p class="text-[11px] text-slate-400 mt-1">Penerima link ini otomatis terkunci dan tidak bisa melihat modul divisi lain.</p>
+        <p class="text-[11px] text-slate-400 mt-1.5">Tautan ini mengatur filter tampilan awal sesuai divisi (proteksi data sensitif tetap wajib di masing-masing aplikasi).</p>
       </div>
     </div>
   </div>
 
-  <!-- Application Logic & Locked RBAC Engine -->
+  <!-- Application Logic -->
   <script>
-    // ==========================================
-    // SECURITY & ROLES CONFIGURATION
-    // ==========================================
-    const MASTER_SIG = "Edqmdupdvlq34"; 
+    "use strict";
 
-    async function verifyMasterCredentials(inputPin) {
+    // ==========================================
+    // APP CONFIGURATION & REGISTRY
+    // ==========================================
+    const APP_VERSION = "v3.3";
+    const DEFAULT_LOCKED_ROLE = "storeman";
+
+    // Catatan keamanan:
+    // Verifikasi ini berjalan 100% di sisi klien untuk kenyamanan pengelolaan tampilan.
+    // Jangan menaruh data rahasia atau mengandalkan portal ini sebagai satu-satunya proteksi keamanan.
+    const MASTER_SIG = "Edqmdupdvlq34";
+
+    function verifyMasterCredentials(inputPin) {
       if (!inputPin) return false;
       const cleanInput = inputPin.trim();
       try {
-        const encoded = Array.from(cleanInput).map(c => String.fromCharCode(c.charCodeAt(0) + 3)).join('');
-        if (encoded === MASTER_SIG || encoded === "edqmdupdvlq34") {
-          return true;
-        }
-      } catch (e) {}
-      return false;
+        const encoded = Array.from(cleanInput)
+          .map(c => String.fromCharCode(c.charCodeAt(0) + 3))
+          .join("");
+        return encoded === MASTER_SIG || encoded === MASTER_SIG.toLowerCase();
+      } catch (e) {
+        return false;
+      }
     }
 
-    const ROLE_CONFIG = {
-      all: { 
-        label: "Master (Semua Sistem)", 
-        icon: "fa-solid fa-crown", 
-        color: "text-amber-500",
-        description: "Akses penuh ke seluruh sistem & manajemen tautan tim"
+    const CATEGORY_CONFIG = {
+      ops: {
+        label: "Gudang & Workshop",
+        icon: "fa-solid fa-gears",
+        iconColor: "text-blue-500"
       },
-      warehouse_admin: { 
-        label: "Warehouse Admin", 
-        icon: "fa-solid fa-warehouse", 
+      hr: {
+        label: "HR & Rekrutmen",
+        icon: "fa-solid fa-user-check",
+        iconColor: "text-emerald-500"
+      },
+      academic: {
+        label: "Media & Publikasi",
+        icon: "fa-solid fa-shapes",
+        iconColor: "text-amber-500"
+      }
+    };
+
+    const ROLE_CONFIG = {
+      all: {
+        label: "Master (Semua Sistem)",
+        icon: "fa-solid fa-crown",
+        color: "text-amber-500",
+        description: "Akses tampilan penuh & manajemen tautan tim"
+      },
+      warehouse_admin: {
+        label: "Warehouse Admin",
+        icon: "fa-solid fa-warehouse",
         color: "text-blue-500",
         description: "Monitoring dispensing pelumas oli & logistik gudang"
       },
-      storeman: { 
-        label: "Storeman", 
-        icon: "fa-solid fa-boxes-packing", 
+      storeman: {
+        label: "Storeman",
+        icon: "fa-solid fa-boxes-packing",
         color: "text-indigo-500",
         description: "Kartu stok digital & mutasi keluar-masuk sparepart"
       },
-      workshop_admin: { 
-        label: "Workshop Admin", 
-        icon: "fa-solid fa-screwdriver-wrench", 
+      workshop_admin: {
+        label: "Workshop Admin",
+        icon: "fa-solid fa-screwdriver-wrench",
         color: "text-cyan-500",
         description: "Konversi laporan breakdown Telegram & monitoring KPI workshop"
       },
-      hr: { 
-        label: "HR & Rekrutmen", 
-        icon: "fa-solid fa-user-tie", 
+      hr: {
+        label: "HR & Rekrutmen",
+        icon: "fa-solid fa-user-tie",
         color: "text-emerald-500",
         description: "Portal rekrutmen & asesmen ujian seleksi karyawan KTC"
       }
+    };
+
+    const ROLE_ALIASES = {
+      warehouse: "warehouse_admin",
+      warehouse_admin: "warehouse_admin",
+      gudang: "warehouse_admin",
+      storeman: "storeman",
+      store: "storeman",
+      stock: "storeman",
+      workshop: "workshop_admin",
+      workshop_admin: "workshop_admin",
+      bengkel: "workshop_admin",
+      hr: "hr",
+      hrd: "hr",
+      rekrutmen: "hr",
+      master: "all",
+      superadmin: "all",
+      all: "all"
     };
 
     // System registry dataset (10 Modul Aktif)
@@ -560,7 +680,7 @@
         icon: "fa-solid fa-gauge-high",
         color: "from-sky-600 to-blue-700",
         badge: "Workshop KPI",
-        tags: ["machine", "performance", "kpi", "workshop", "pa", "mtbf", "unit", "ktc"],
+        tags: ["machine", "performance", "kpi", "workshop", "pa", "ma", "ua", "mttr", "mtbf", "unit", "ktc"],
         allowedRoles: ["all", "workshop_admin"]
       },
       {
@@ -573,7 +693,7 @@
         icon: "fa-solid fa-gas-pump",
         color: "from-cyan-600 to-blue-600",
         badge: "Warehouse",
-        tags: ["log", "dispense", "oli", "fuel", "pelumas", "ktc", "warehouse"],
+        tags: ["log", "dispense", "oli", "fuel", "pelumas", "ktc", "warehouse", "gudang"],
         allowedRoles: ["all", "warehouse_admin"]
       },
       {
@@ -638,7 +758,7 @@
         icon: "fa-solid fa-gears",
         color: "from-cyan-600 to-teal-700",
         badge: "Tes Mechanic",
-        tags: ["mechanic", "mekanik", "teknisi", "troubleshooting", "ujian", "tes", "ktc"],
+        tags: ["mechanic", "mekanik", "teknisi", "troubleshooting", "ujian", "tes", "ktc", "hydraulic", "electrical"],
         allowedRoles: ["all", "hr"]
       },
       {
@@ -664,70 +784,187 @@
         icon: "fa-solid fa-calculator",
         color: "from-red-600 to-rose-700",
         badge: "YouTube Media",
-        tags: ["pembukuan", "keuangan", "youtube", "dokter unit", "finance", "kas", "media"],
+        tags: ["pembukuan", "keuangan", "youtube", "dokter unit", "finance", "kas", "media", "adsense"],
         allowedRoles: ["all"]
       }
     ];
 
     // ==========================================
-    // ROLE ENGINE & PERSISTENCE
+    // STATE & HELPERS
     // ==========================================
-    let currentRole = "all";
-    let isRoleLocked = false;
+    let currentRole = DEFAULT_LOCKED_ROLE;
+    let isRoleLocked = true;
     let isMasterAuthenticated = false;
+    let currentCategory = "all";
+    let searchQuery = "";
+    let preferredViewMode = safeStorageGet("adpr_view_mode") === "table" ? "table" : "grid";
+    let clickStats = loadClickStats();
+    let lastFocusedElement = null;
+    let resetConfirmTimer = null;
+    let resetArmed = false;
+    let toastTimeout = null;
+    let deferredPrompt = null;
+
+    function safeStorageGet(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {}
+    }
+
+    function safeStorageRemove(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {}
+    }
+
+    function loadClickStats() {
+      try {
+        const stored = safeStorageGet("adpr_click_stats");
+        const parsed = stored ? JSON.parse(stored) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function normalizeRoleKey(key) {
       if (!key) return null;
-      const clean = key.toLowerCase().trim();
-      if (clean === "warehouse" || clean === "warehouse_admin" || clean === "gudang") return "warehouse_admin";
-      if (clean === "storeman" || clean === "store" || clean === "stock") return "storeman";
-      if (clean === "workshop" || clean === "workshop_admin" || clean === "bengkel") return "workshop_admin";
-      if (clean === "hr" || clean === "hrd" || clean === "rekrutmen") return "hr";
-      if (clean === "master" || clean === "superadmin" || clean === "all") return "all";
-      return null;
+      return ROLE_ALIASES[key.toLowerCase().trim()] || null;
     }
 
-    function initRole() {
+    function isEffectiveMaster() {
+      return isMasterAuthenticated && currentRole === "all" && !isRoleLocked;
+    }
+
+    function getAccessibleSystems() {
+      if (isEffectiveMaster()) {
+        return SYSTEMS_DATA;
+      }
+      return SYSTEMS_DATA.filter(sys => sys.allowedRoles.includes(currentRole));
+    }
+
+    function getBasePortalUrl() {
+      if (
+        !window.location.href.startsWith("blob:") &&
+        window.location.protocol.startsWith("http") &&
+        !window.location.hostname.includes("usercontent.goog")
+      ) {
+        return window.location.origin + window.location.pathname;
+      }
+      return "https://adipranata-system.github.io/";
+    }
+
+    function buildRoleUrl(roleKey) {
+      const base = getBasePortalUrl();
+      return roleKey === "all" ? base : `${base}?role=${encodeURIComponent(roleKey)}`;
+    }
+
+    function getEffectiveViewMode() {
+      return window.innerWidth < 640 ? "grid" : preferredViewMode;
+    }
+
+    async function copyText(text) {
       try {
-        const urlParams = new URLSearchParams(window.location.search);
-        const roleParam = urlParams.get("role");
-
-        const savedAuth = localStorage.getItem("adpr_master_authenticated");
-        isMasterAuthenticated = (savedAuth === "true");
-
-        if (roleParam) {
-          const normalized = normalizeRoleKey(roleParam);
-          if (normalized && normalized !== "all") {
-            currentRole = normalized;
-            isRoleLocked = true;
-            localStorage.setItem("adpr_active_role", currentRole);
-          } else if (normalized === "all") {
-            if (isMasterAuthenticated) {
-              currentRole = "all";
-              isRoleLocked = false;
-            } else {
-              currentRole = "storeman";
-              isRoleLocked = true;
-            }
-          }
-        } else {
-          if (isMasterAuthenticated) {
-            const savedRole = localStorage.getItem("adpr_active_role");
-            currentRole = (savedRole && ROLE_CONFIG[savedRole]) ? savedRole : "all";
-            isRoleLocked = (currentRole !== "all");
-          } else {
-            const savedRole = localStorage.getItem("adpr_active_role");
-            if (savedRole && savedRole !== "all" && ROLE_CONFIG[savedRole]) {
-              currentRole = savedRole;
-              isRoleLocked = true;
-            } else {
-              currentRole = "storeman";
-              isRoleLocked = true;
-            }
-          }
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
         }
+      } catch (e) {}
+
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(temp);
+        return ok;
       } catch (e) {
-        currentRole = "storeman";
+        return false;
+      }
+    }
+
+    // ==========================================
+    // DOM REFERENCES
+    // ==========================================
+    const gridEl = document.getElementById("systems-grid");
+    const tableWrapEl = document.getElementById("systems-table-wrap");
+    const tableBodyEl = document.getElementById("systems-table-body");
+    const viewGridBtn = document.getElementById("view-grid-btn");
+    const viewTableBtn = document.getElementById("view-table-btn");
+    const frequentSectionEl = document.getElementById("frequent-section");
+    const frequentGridEl = document.getElementById("frequent-grid");
+    const emptyStateEl = document.getElementById("empty-state");
+    const emptyStateIcon = document.getElementById("empty-state-icon");
+    const emptyStateText = document.getElementById("empty-state-text");
+    const toast = document.getElementById("toast");
+    const toastMsg = document.getElementById("toast-message");
+    const toastIcon = document.getElementById("toast-icon");
+    const themeToggleBtn = document.getElementById("theme-toggle");
+    const themeToggleIcon = document.getElementById("theme-toggle-icon");
+    const metaThemeColor = document.getElementById("meta-theme-color");
+    const searchInput = document.getElementById("search-input");
+    const searchClearBtn = document.getElementById("search-clear-btn");
+    const masterModal = document.getElementById("master-unlock-modal");
+    const roleModal = document.getElementById("role-modal");
+    const resetStatsBtn = document.getElementById("reset-stats-btn");
+    const resetStatsLabel = document.getElementById("reset-stats-label");
+
+    // ==========================================
+    // ROLE ENGINE & PERSISTENCE (Fail-Closed)
+    // ==========================================
+    function initRole() {
+      const savedAuth = safeStorageGet("adpr_master_authenticated");
+      isMasterAuthenticated = savedAuth === "true";
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const roleParam = urlParams.get("role");
+
+      if (roleParam) {
+        const normalized = normalizeRoleKey(roleParam);
+        if (normalized && normalized !== "all") {
+          currentRole = normalized;
+          isRoleLocked = true;
+          safeStorageSet("adpr_active_role", currentRole);
+        } else if (normalized === "all" && isMasterAuthenticated) {
+          currentRole = "all";
+          isRoleLocked = false;
+        } else {
+          // Perbaikan bug: parameter role tidak valid / ?role=all tanpa otorisasi -> terkunci ke default
+          currentRole = DEFAULT_LOCKED_ROLE;
+          isRoleLocked = true;
+        }
+      } else if (isMasterAuthenticated) {
+        const savedRole = safeStorageGet("adpr_active_role");
+        currentRole = savedRole && ROLE_CONFIG[savedRole] ? savedRole : "all";
+        isRoleLocked = currentRole !== "all";
+      } else {
+        const savedRole = safeStorageGet("adpr_active_role");
+        if (savedRole && savedRole !== "all" && ROLE_CONFIG[savedRole]) {
+          currentRole = savedRole;
+        } else {
+          currentRole = DEFAULT_LOCKED_ROLE;
+        }
         isRoleLocked = true;
       }
 
@@ -736,7 +973,7 @@
     }
 
     function applyRoleUI() {
-      const roleData = ROLE_CONFIG[currentRole] || ROLE_CONFIG.all;
+      const roleData = ROLE_CONFIG[currentRole] || ROLE_CONFIG[DEFAULT_LOCKED_ROLE];
       const roleBadgeContainer = document.getElementById("role-badge-container");
       const metricRoleEl = document.getElementById("metric-role");
       const bannerEl = document.getElementById("role-notice-banner");
@@ -746,86 +983,72 @@
       const shareInput = document.getElementById("shareable-role-link");
       const heroSubtitle = document.getElementById("hero-subtitle");
 
-      if (isRoleLocked || !isMasterAuthenticated || currentRole !== "all") {
+      const masterActive = isEffectiveMaster();
+
+      if (!masterActive) {
         roleBadgeContainer.innerHTML = `
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-semibold cursor-default select-none shadow-sm" title="Akses Divisi Terkunci">
-            <i class="fa-solid fa-lock text-[9px] text-amber-500"></i>
-            <span>${roleData.label}</span>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-semibold cursor-default select-none shadow-sm" title="Filter Divisi Aktif">
+            <i class="fa-solid fa-filter text-[9px] text-amber-500" aria-hidden="true"></i>
+            <span>${escapeHtml(roleData.label)}</span>
           </div>
         `;
-        
         bannerEl.classList.remove("hidden");
         bannerTitle.textContent = roleData.label;
-
         if (metricRoleEl) metricRoleEl.textContent = roleData.label.toUpperCase();
-        if (heroSubtitle) heroSubtitle.textContent = `Pusat akses modul operasional yang dikhususkan untuk wewenang divisi ${roleData.label}.`;
-
-        if (isMasterAuthenticated) {
-          if (roleSwitchBtn) {
-            roleSwitchBtn.classList.remove("hidden");
-            roleSwitchBtn.classList.add("inline-flex");
-          }
-          if (masterLockBtn) {
-            masterLockBtn.classList.remove("hidden");
-            masterLockBtn.classList.add("inline-flex");
-          }
-        } else {
-          if (roleSwitchBtn) {
-            roleSwitchBtn.classList.add("hidden");
-            roleSwitchBtn.classList.remove("inline-flex");
-          }
-          if (masterLockBtn) {
-            masterLockBtn.classList.add("hidden");
-            masterLockBtn.classList.remove("inline-flex");
-          }
+        if (heroSubtitle) {
+          heroSubtitle.textContent = `Pusat akses modul operasional yang dikhususkan untuk divisi ${roleData.label}.`;
         }
       } else {
         roleBadgeContainer.innerHTML = `
-          <button onclick="openRoleModal()" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] sm:text-[11px] font-semibold hover:bg-amber-500/20 transition-all max-w-[170px] sm:max-w-none" title="Klik untuk mengelola & membagikan tautan divisi">
-            <i class="fa-solid fa-crown text-[9px] text-amber-500"></i>
+          <button
+            type="button"
+            data-action="open-role-modal"
+            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] sm:text-[11px] font-semibold hover:bg-amber-500/20 transition-all max-w-[170px] sm:max-w-none"
+            title="Klik untuk mengelola & membagikan tautan divisi"
+          >
+            <i class="fa-solid fa-crown text-[9px] text-amber-500" aria-hidden="true"></i>
             <span class="truncate">Master (Semua Sistem)</span>
-            <i class="fa-solid fa-chevron-down text-[8px] ml-0.5 opacity-70"></i>
+            <i class="fa-solid fa-chevron-down text-[8px] ml-0.5 opacity-70" aria-hidden="true"></i>
           </button>
         `;
-        
-        if (roleSwitchBtn) {
-          roleSwitchBtn.classList.remove("hidden");
-          roleSwitchBtn.classList.add("inline-flex");
-        }
-        if (masterLockBtn) {
-          masterLockBtn.classList.remove("hidden");
-          masterLockBtn.classList.add("inline-flex");
-        }
-
         bannerEl.classList.add("hidden");
-
         if (metricRoleEl) metricRoleEl.textContent = "MASTER ACCESS";
-        if (heroSubtitle) heroSubtitle.textContent = "Satu pintu masuk terintegrasi untuk monitoring gudang, pelaporan breakdown workshop, dan seleksi rekrutmen tim KTC.";
+        if (heroSubtitle) {
+          heroSubtitle.textContent = "Satu pintu masuk terintegrasi untuk monitoring gudang, pelaporan breakdown workshop, dan seleksi rekrutmen tim KTC.";
+        }
+      }
+
+      if (roleSwitchBtn) {
+        roleSwitchBtn.classList.toggle("hidden", !isMasterAuthenticated);
+        roleSwitchBtn.classList.toggle("inline-flex", isMasterAuthenticated);
+      }
+      if (masterLockBtn) {
+        masterLockBtn.classList.toggle("hidden", !isMasterAuthenticated);
+        masterLockBtn.classList.toggle("inline-flex", isMasterAuthenticated);
       }
 
       if (shareInput) {
-        let baseOrigin = "https://adipranata-system.github.io/";
-        if (!window.location.href.startsWith("blob:") && window.location.protocol.startsWith("http") && !window.location.hostname.includes("usercontent.goog")) {
-          baseOrigin = window.location.origin + window.location.pathname;
-        }
-        shareInput.value = currentRole === "all" ? baseOrigin : `${baseOrigin}?role=${currentRole}`;
+        shareInput.value = buildRoleUrl(currentRole);
       }
     }
 
     function setRoleFilter(roleKey) {
-      const normalized = normalizeRoleKey(roleKey) || "all";
-      currentRole = normalized;
-      currentCategory = "all";
-      
-      if (currentRole === "all") {
-        isRoleLocked = false;
-      } else {
-        isRoleLocked = true;
+      const normalized = normalizeRoleKey(roleKey);
+      if (!normalized) return;
+
+      if (normalized === "all" && !isMasterAuthenticated) {
+        showToast("Mode Master memerlukan PIN pengelola.", "fa-lock text-amber-400");
+        return;
       }
 
-      try {
-        localStorage.setItem("adpr_active_role", currentRole);
-      } catch (e) {}
+      currentRole = normalized;
+      currentCategory = "all";
+      searchQuery = "";
+      if (searchInput) searchInput.value = "";
+      updateSearchClearBtn();
+      isRoleLocked = currentRole !== "all";
+
+      safeStorageSet("adpr_active_role", currentRole);
 
       try {
         if (!window.location.href.startsWith("blob:") && window.location.protocol.startsWith("http")) {
@@ -841,21 +1064,36 @@
 
       applyRoleUI();
       renderCategoryFilters();
-      closeRoleModal();
+      closeModal(roleModal);
       renderFrequentSection();
       renderSystems();
     }
 
     // ==========================================
-    // SECRET KNOCK (3-TAP TRIGGER) & MASTER UNLOCK
+    // MODALS & SECRET KNOCK (3-TAP TRIGGER)
     // ==========================================
+    function openModal(modalEl) {
+      if (!modalEl) return;
+      lastFocusedElement = document.activeElement;
+      modalEl.classList.remove("hidden");
+      modalEl.classList.add("flex");
+    }
+
+    function closeModal(modalEl) {
+      if (!modalEl || modalEl.classList.contains("hidden")) return;
+      modalEl.classList.add("hidden");
+      modalEl.classList.remove("flex");
+      if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+        lastFocusedElement.focus();
+      }
+    }
+
     let tapCounter = 0;
     let tapTimer = null;
 
     function handleBrandSecretTap() {
       tapCounter++;
       clearTimeout(tapTimer);
-      
       tapTimer = setTimeout(() => {
         tapCounter = 0;
       }, 1500);
@@ -867,30 +1105,27 @@
     }
 
     function openMasterUnlockModal() {
-      const modal = document.getElementById("master-unlock-modal");
       const input = document.getElementById("master-pin-input");
       const err = document.getElementById("master-pin-error");
-      
+      const eyeIcon = document.getElementById("pin-eye-icon");
+
       if (err) err.classList.add("hidden");
       if (input) {
         input.value = "";
         input.type = "password";
-        document.getElementById("pin-eye-icon").className = "fa-regular fa-eye text-xs";
       }
+      if (eyeIcon) eyeIcon.className = "fa-regular fa-eye text-xs";
 
-      modal.classList.remove("hidden");
+      openModal(masterModal);
       setTimeout(() => {
         if (input) input.focus();
-      }, 100);
-    }
-
-    function closeMasterUnlockModal() {
-      document.getElementById("master-unlock-modal").classList.add("hidden");
+      }, 60);
     }
 
     function togglePinVisibility() {
       const input = document.getElementById("master-pin-input");
       const icon = document.getElementById("pin-eye-icon");
+      if (!input || !icon) return;
       if (input.type === "password") {
         input.type = "text";
         icon.className = "fa-regular fa-eye-slash text-xs text-blue-500";
@@ -900,23 +1135,18 @@
       }
     }
 
-    async function submitMasterPin() {
+    function submitMasterPin() {
       const input = document.getElementById("master-pin-input");
       const errorEl = document.getElementById("master-pin-error");
       const modalBox = document.getElementById("master-modal-box");
-      const val = input.value;
+      if (!input) return;
 
-      const isValid = await verifyMasterCredentials(val);
-
-      if (isValid) {
+      if (verifyMasterCredentials(input.value)) {
         isMasterAuthenticated = true;
-        try {
-          localStorage.setItem("adpr_master_authenticated", "true");
-        } catch (e) {}
-
-        closeMasterUnlockModal();
+        safeStorageSet("adpr_master_authenticated", "true");
+        closeModal(masterModal);
         setRoleFilter("all");
-        showToast("Akses Master Berhasil Dibuka! Selamat datang, Adi Pranata.", "fa-crown text-amber-400");
+        showToast("Mode Master aktif. Selamat datang, Adi Pranata.", "fa-crown text-amber-400");
       } else {
         if (errorEl) errorEl.classList.remove("hidden");
         if (modalBox) {
@@ -928,29 +1158,22 @@
       }
     }
 
-    document.getElementById("master-pin-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        submitMasterPin();
-      }
-    });
-
     function lockMasterSession() {
       isMasterAuthenticated = false;
-      try {
-        localStorage.removeItem("adpr_master_authenticated");
-        localStorage.removeItem("adpr_master_hash_cache");
-        localStorage.setItem("adpr_active_role", "storeman");
-      } catch (e) {}
+      safeStorageRemove("adpr_master_authenticated");
+      safeStorageSet("adpr_active_role", DEFAULT_LOCKED_ROLE);
 
-      currentRole = "storeman";
+      currentRole = DEFAULT_LOCKED_ROLE;
       currentCategory = "all";
+      searchQuery = "";
+      if (searchInput) searchInput.value = "";
+      updateSearchClearBtn();
       isRoleLocked = true;
 
       try {
         if (!window.location.href.startsWith("blob:") && window.location.protocol.startsWith("http")) {
           const newUrl = new URL(window.location.href);
-          newUrl.searchParams.set("role", "storeman");
+          newUrl.searchParams.set("role", DEFAULT_LOCKED_ROLE);
           window.history.replaceState({}, "", newUrl.toString());
         }
       } catch (e) {}
@@ -959,74 +1182,7 @@
       renderCategoryFilters();
       renderFrequentSection();
       renderSystems();
-      showToast("Hak akses Master telah dicabut. Portal kembali terkunci.", "fa-lock text-amber-400");
-    }
-
-    // ==========================================
-    // LOCAL STORAGE STATS & CATEGORY FILTERS
-    // ==========================================
-    let clickStats = {};
-    try {
-      const storedStats = localStorage.getItem("adpr_click_stats");
-      clickStats = storedStats ? JSON.parse(storedStats) : {};
-    } catch (e) {
-      clickStats = {};
-    }
-
-    function renderCategoryFilters() {
-      const catFilterContainer = document.getElementById("category-filters");
-      const accessibleSystems = SYSTEMS_DATA.filter(sys => currentRole === "all" || sys.allowedRoles.includes(currentRole));
-      const availableCategories = new Set(accessibleSystems.map(s => s.category));
-
-      if (availableCategories.size <= 1 && accessibleSystems.length <= 3) {
-        catFilterContainer.innerHTML = "";
-        return;
-      }
-
-      let html = `
-        <button data-cat="all" class="cat-btn active-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all bg-blue-600 text-white shadow-sm shadow-blue-500/30">
-          <i class="fa-solid fa-border-all mr-1.5"></i>Semua Modul
-        </button>
-      `;
-
-      if (availableCategories.has("ops")) {
-        html += `
-          <button data-cat="ops" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/60">
-            <i class="fa-solid fa-gears mr-1.5 text-blue-500"></i>Gudang & Workshop
-          </button>
-        `;
-      }
-
-      if (availableCategories.has("hr")) {
-        html += `
-          <button data-cat="hr" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/60">
-            <i class="fa-solid fa-user-check mr-1.5 text-emerald-500"></i>HR & Rekrutmen
-          </button>
-        `;
-      }
-
-      if (availableCategories.has("academic")) {
-        html += `
-          <button data-cat="academic" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/60">
-            <i class="fa-solid fa-shapes mr-1.5 text-amber-500"></i>Media & Publikasi
-          </button>
-        `;
-      }
-
-      catFilterContainer.innerHTML = html;
-
-      const filterButtons = document.querySelectorAll(".cat-btn");
-      filterButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-          filterButtons.forEach(b => {
-            b.className = "cat-btn px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/60";
-          });
-          btn.className = "cat-btn active-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all bg-blue-600 text-white shadow-sm shadow-blue-500/30";
-          
-          currentCategory = btn.getAttribute("data-cat");
-          renderSystems();
-        });
-      });
+      showToast("Mode Master dinonaktifkan. Tampilan kembali difilter.", "fa-lock text-amber-400");
     }
 
     function openRoleModal() {
@@ -1037,160 +1193,184 @@
         const r = ROLE_CONFIG[key];
         const isSelected = key === currentRole;
         return `
-          <button 
-            onclick="setRoleFilter('${key}')" 
-            class="w-full p-3 rounded-xl border text-left flex items-center justify-between transition-all ${
-              isSelected 
-                ? 'bg-blue-50 dark:bg-blue-500/10 border-blue-500/50 text-blue-600 dark:text-blue-400 font-bold' 
-                : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-700/70 text-slate-700 dark:text-slate-300 hover:border-blue-400 font-medium'
-            }"
-          >
-            <div class="flex items-center gap-3">
-              <div class="h-9 w-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center ${r.color}">
-                <i class="${r.icon}"></i>
+          <div class="flex items-stretch gap-2">
+            <button
+              type="button"
+              data-action="select-role"
+              data-role="${escapeHtml(key)}"
+              class="flex-1 min-w-0 p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-all ${
+                isSelected
+                  ? 'bg-blue-50 dark:bg-blue-500/10 border-blue-500/50 text-blue-600 dark:text-blue-400 font-bold'
+                  : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-700/70 text-slate-700 dark:text-slate-300 hover:border-blue-400 font-medium'
+              }"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="h-9 w-9 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center ${r.color}" aria-hidden="true">
+                  <i class="${r.icon}"></i>
+                </div>
+                <div class="min-w-0">
+                  <span class="block text-xs sm:text-sm font-semibold truncate">${escapeHtml(r.label)}</span>
+                  <p class="text-[11px] text-slate-400 font-normal line-clamp-1">${escapeHtml(r.description || "")}</p>
+                </div>
               </div>
-              <div>
-                <span class="text-xs sm:text-sm font-semibold">${r.label}</span>
-                <p class="text-[11px] text-slate-400 font-normal">${r.description || ''}</p>
-              </div>
-            </div>
-            ${isSelected ? '<i class="fa-solid fa-circle-check text-blue-500 text-sm"></i>' : ''}
-          </button>
+              ${isSelected ? '<i class="fa-solid fa-circle-check text-blue-500 text-sm shrink-0" aria-hidden="true"></i>' : ''}
+            </button>
+            <button
+              type="button"
+              data-action="copy-role-link"
+              data-role="${escapeHtml(key)}"
+              class="shrink-0 w-10 rounded-xl border border-slate-200 dark:border-slate-700/70 bg-slate-50 hover:bg-blue-50 dark:bg-slate-900/60 dark:hover:bg-blue-500/10 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 flex items-center justify-center transition-colors"
+              title="Salin tautan ${escapeHtml(r.label)}"
+              aria-label="Salin tautan ${escapeHtml(r.label)}"
+            >
+              <i class="fa-regular fa-copy text-xs" aria-hidden="true"></i>
+            </button>
+          </div>
         `;
       }).join("");
 
       applyRoleUI();
-      document.getElementById("role-modal").classList.remove("hidden");
+      openModal(roleModal);
     }
 
-    function closeRoleModal() {
-      document.getElementById("role-modal").classList.add("hidden");
-    }
-
-    function copyShareableRoleLink() {
-      const input = document.getElementById("shareable-role-link");
-      input.select();
-      document.execCommand("copy");
-      showToast("Tautan terkunci berhasil disalin! Siap dikirim ke tim.", "fa-circle-check text-emerald-500");
-    }
-
-    function isPwaMode() {
-      return window.matchMedia('(display-mode: standalone)').matches || 
-             window.navigator.standalone === true || 
-             document.referrer.includes('android-app://');
-    }
-
-    function handleSystemLaunch(event, url, id) {
-      registerSystemClick(id);
-      if (isPwaMode()) {
-        if (event) event.preventDefault();
-        window.location.href = url;
+    async function copyRoleLink(roleKey) {
+      const url = buildRoleUrl(roleKey);
+      const ok = await copyText(url);
+      const label = ROLE_CONFIG[roleKey]?.label || roleKey;
+      if (ok) {
+        showToast(`Tautan "${label}" berhasil disalin!`, "fa-circle-check text-emerald-500");
+      } else {
+        showToast("Gagal menyalin otomatis. Salin manual dari kolom tautan.", "fa-circle-exclamation text-amber-400");
       }
     }
 
-    let viewMode = localStorage.getItem("adpr_view_mode") || "grid";
-    let currentCategory = "all";
+    // ==========================================
+    // CATEGORY FILTERS & SEARCH
+    // ==========================================
+    function renderCategoryFilters() {
+      const catFilterContainer = document.getElementById("category-filters");
+      const accessibleSystems = getAccessibleSystems();
+      const availableCategories = new Set(accessibleSystems.map(s => s.category));
 
-    const gridEl = document.getElementById("systems-grid");
-    const tableWrapEl = document.getElementById("systems-table-wrap");
-    const tableBodyEl = document.getElementById("systems-table-body");
-    const viewGridBtn = document.getElementById("view-grid-btn");
-    const viewTableBtn = document.getElementById("view-table-btn");
-    const frequentSectionEl = document.getElementById("frequent-section");
-    const frequentGridEl = document.getElementById("frequent-grid");
-    const emptyStateEl = document.getElementById("empty-state");
-    const toast = document.getElementById("toast");
-    const toastMsg = document.getElementById("toast-message");
-    const toastIcon = document.getElementById("toast-icon");
-    const themeToggleBtn = document.getElementById("theme-toggle");
-    const themeToggleIcon = document.getElementById("theme-toggle-icon");
-    const metaThemeColor = document.getElementById("meta-theme-color");
+      if (availableCategories.size <= 1 && accessibleSystems.length <= 3) {
+        catFilterContainer.innerHTML = "";
+        return;
+      }
+
+      const activeClass = "cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all bg-blue-600 text-white shadow-sm shadow-blue-500/30";
+      const idleClass = "cat-btn px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700/60";
+
+      let html = `
+        <button type="button" role="tab" aria-selected="${currentCategory === "all"}" data-cat="all" class="${currentCategory === "all" ? activeClass : idleClass}">
+          <i class="fa-solid fa-border-all mr-1.5" aria-hidden="true"></i>Semua Modul
+        </button>
+      `;
+
+      Object.keys(CATEGORY_CONFIG).forEach(catKey => {
+        if (!availableCategories.has(catKey)) return;
+        const cfg = CATEGORY_CONFIG[catKey];
+        const isActive = currentCategory === catKey;
+        html += `
+          <button type="button" role="tab" aria-selected="${isActive}" data-cat="${escapeHtml(catKey)}" class="${isActive ? activeClass : idleClass}">
+            <i class="${cfg.icon} mr-1.5 ${isActive ? "text-white" : cfg.iconColor}" aria-hidden="true"></i>${escapeHtml(cfg.label)}
+          </button>
+        `;
+      });
+
+      catFilterContainer.innerHTML = html;
+    }
+
+    function updateSearchClearBtn() {
+      if (!searchClearBtn) return;
+      const hasText = Boolean(searchQuery.trim());
+      searchClearBtn.classList.toggle("hidden", !hasText);
+      searchClearBtn.classList.toggle("flex", hasText);
+    }
+
+    function getFilteredSystems() {
+      const q = searchQuery.trim().toLowerCase();
+      return getAccessibleSystems().filter(sys => {
+        if (currentCategory !== "all" && sys.category !== currentCategory) {
+          return false;
+        }
+        if (!q) return true;
+
+        const haystack = [
+          sys.title,
+          sys.description,
+          sys.badge,
+          sys.categoryLabel,
+          ...(Array.isArray(sys.tags) ? sys.tags : [])
+        ].join(" ").toLowerCase();
+
+        return haystack.includes(q);
+      });
+    }
 
     // ==========================================
     // THEME HANDLING
     // ==========================================
     function initTheme() {
-      const savedTheme = localStorage.getItem("adpr_theme");
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      
-      if (savedTheme === "dark" || (!savedTheme && prefersDark)) {
-        setTheme("dark");
-      } else {
-        setTheme("light");
-      }
-    }
-
-    function setTheme(theme) {
-      if (theme === "dark") {
-        document.documentElement.classList.add("dark");
-        themeToggleIcon.className = "fa-solid fa-sun text-amber-400 text-base";
-        themeToggleBtn.setAttribute("title", "Ganti ke Mode Terang (Light Mode)");
-        if (metaThemeColor) metaThemeColor.setAttribute("content", "#030712");
-        localStorage.setItem("adpr_theme", "dark");
-      } else {
-        document.documentElement.classList.remove("dark");
-        themeToggleIcon.className = "fa-solid fa-moon text-slate-700 text-base";
-        themeToggleBtn.setAttribute("title", "Ganti ke Mode Gelap (Dark Mode)");
-        if (metaThemeColor) metaThemeColor.setAttribute("content", "#f8fafc");
-        localStorage.setItem("adpr_theme", "light");
-      }
-    }
-
-    themeToggleBtn.addEventListener("click", () => {
       const isDark = document.documentElement.classList.contains("dark");
-      setTheme(isDark ? "light" : "dark");
-    });
+      setTheme(isDark ? "dark" : "light", false);
+    }
 
-    // ==========================================
-    // HARD REFRESH / SYNC PORTAL (PWA CACHE BUSTER)
-    // ==========================================
-    async function hardRefreshPortal() {
-      const icon = document.getElementById("refresh-portal-icon");
-      if (icon) icon.classList.add("animate-spin", "text-blue-500");
-      showToast("Menyinkronkan modul terbaru...", "fa-arrows-rotate fa-spin text-blue-400");
-
-      try {
-        // Hapus cache Service Worker agar menarik versi terbaru dari server
-        if ("caches" in window) {
-          const cacheNames = await caches.keys();
-          await Promise.all(cacheNames.map(name => caches.delete(name)));
-        }
-        if ("serviceWorker" in navigator) {
-          const registrations = await navigator.serviceWorker.getRegistrations();
-          for (const reg of registrations) {
-            await reg.update();
-          }
-        }
-      } catch (e) {}
-
-      setTimeout(() => {
-        window.location.reload();
-      }, 450);
+    function setTheme(theme, persist = true) {
+      const isDark = theme === "dark";
+      document.documentElement.classList.toggle("dark", isDark);
+      themeToggleIcon.className = isDark
+        ? "fa-solid fa-sun text-amber-400 text-sm sm:text-base"
+        : "fa-solid fa-moon text-slate-700 text-sm sm:text-base";
+      themeToggleBtn.setAttribute(
+        "title",
+        isDark ? "Ganti ke Mode Terang (Light Mode)" : "Ganti ke Mode Gelap (Dark Mode)"
+      );
+      if (metaThemeColor) {
+        metaThemeColor.setAttribute("content", isDark ? "#030712" : "#f8fafc");
+      }
+      if (persist) {
+        safeStorageSet("adpr_theme", isDark ? "dark" : "light");
+      }
     }
 
     // ==========================================
-    // VIEW MODE
+    // VIEW MODE (Mobile grid tanpa menimpa preferensi desktop)
     // ==========================================
-    function setViewMode(mode) {
-      // Di layar HP (< 640px), paksa selalu menggunakan tampilan App Launcher Grid 2 Kolom
-      if (window.innerWidth < 640) {
-        mode = "grid";
-      }
+    function applyViewModeUI() {
+      const mode = getEffectiveViewMode();
+      const activeBtnClass = "px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm";
+      const idleBtnClass = "px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
 
-      viewMode = mode;
-      localStorage.setItem("adpr_view_mode", mode);
-      
       if (mode === "grid") {
-        if (viewGridBtn) viewGridBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm";
-        if (viewTableBtn) viewTableBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+        if (viewGridBtn) {
+          viewGridBtn.className = activeBtnClass;
+          viewGridBtn.setAttribute("aria-pressed", "true");
+        }
+        if (viewTableBtn) {
+          viewTableBtn.className = idleBtnClass;
+          viewTableBtn.setAttribute("aria-pressed", "false");
+        }
         gridEl.classList.remove("hidden");
         tableWrapEl.classList.add("hidden");
       } else {
-        if (viewTableBtn) viewTableBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm";
-        if (viewGridBtn) viewGridBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+        if (viewTableBtn) {
+          viewTableBtn.className = activeBtnClass;
+          viewTableBtn.setAttribute("aria-pressed", "true");
+        }
+        if (viewGridBtn) {
+          viewGridBtn.className = idleBtnClass;
+          viewGridBtn.setAttribute("aria-pressed", "false");
+        }
         gridEl.classList.add("hidden");
         tableWrapEl.classList.remove("hidden");
       }
+    }
+
+    function setViewMode(mode) {
+      if (mode !== "grid" && mode !== "table") return;
+      preferredViewMode = mode;
+      safeStorageSet("adpr_view_mode", mode);
+      applyViewModeUI();
       renderSystems();
     }
 
@@ -1198,38 +1378,61 @@
     // FREQUENT SYSTEM TRACKING
     // ==========================================
     function registerSystemClick(id) {
+      if (!id) return;
       clickStats[id] = (clickStats[id] || 0) + 1;
-      try {
-        localStorage.setItem("adpr_click_stats", JSON.stringify(clickStats));
-      } catch (e) {}
+      safeStorageSet("adpr_click_stats", JSON.stringify(clickStats));
       renderFrequentSection();
+      renderSystems();
     }
 
-    function clearClickStats() {
+    function disarmResetButton() {
+      resetArmed = false;
+      clearTimeout(resetConfirmTimer);
+      if (resetStatsLabel) resetStatsLabel.textContent = "Reset";
+      if (resetStatsBtn) {
+        resetStatsBtn.classList.remove("text-rose-500", "bg-rose-500/10", "font-semibold");
+        resetStatsBtn.classList.add("text-slate-400");
+      }
+    }
+
+    function handleResetStatsClick() {
+      if (!resetArmed) {
+        resetArmed = true;
+        if (resetStatsLabel) resetStatsLabel.textContent = "Klik lagi untuk hapus";
+        if (resetStatsBtn) {
+          resetStatsBtn.classList.remove("text-slate-400");
+          resetStatsBtn.classList.add("text-rose-500", "bg-rose-500/10", "font-semibold");
+        }
+        resetConfirmTimer = setTimeout(disarmResetButton, 3500);
+        return;
+      }
+
+      disarmResetButton();
       clickStats = {};
-      localStorage.removeItem("adpr_click_stats");
+      safeStorageRemove("adpr_click_stats");
       renderFrequentSection();
+      renderSystems();
       showToast("Statistik frekuensi klik telah direset.", "fa-rotate-left text-blue-400");
     }
 
     function renderFrequentSection() {
-      const filteredByRole = SYSTEMS_DATA.filter(sys => currentRole === "all" || sys.allowedRoles.includes(currentRole));
-      
-      // Sembunyikan bagian "Sering Digunakan" jika divisi hanya memiliki <= 4 modul agar tidak duplikat dengan kartu di bawah
-      if (filteredByRole.length <= 4) {
+      const accessible = getAccessibleSystems();
+
+      // Sembunyikan jika divisi hanya memiliki <= 4 modul agar tidak duplikat
+      if (accessible.length <= 4) {
         frequentSectionEl.classList.add("hidden");
         return;
       }
 
-      const accessibleIds = filteredByRole.map(s => s.id);
-      const keys = Object.keys(clickStats).filter(id => (clickStats[id] || 0) > 0 && accessibleIds.includes(id));
+      const accessibleMap = new Map(accessible.map(s => [s.id, s]));
+      const keys = Object.keys(clickStats).filter(id => (clickStats[id] || 0) > 0 && accessibleMap.has(id));
       if (keys.length === 0) {
         frequentSectionEl.classList.add("hidden");
         return;
       }
 
       keys.sort((a, b) => clickStats[b] - clickStats[a]);
-      const topItems = keys.slice(0, 3).map(id => SYSTEMS_DATA.find(s => s.id === id)).filter(Boolean);
+      const topItems = keys.slice(0, 3).map(id => accessibleMap.get(id)).filter(Boolean);
 
       if (topItems.length === 0) {
         frequentSectionEl.classList.add("hidden");
@@ -1240,30 +1443,32 @@
       frequentGridEl.innerHTML = topItems.map(sys => {
         const count = clickStats[sys.id] || 0;
         return `
-          <a 
-            href="${sys.url}" 
-            ${isPwaMode() ? '' : 'target="_blank" rel="noopener noreferrer"'} 
-            onclick="handleSystemLaunch(event, '${sys.url}', '${sys.id}')"
-            class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm hover:border-blue-500/40 active:scale-[0.98] transition-all group"
+          <a
+            href="${escapeHtml(sys.url)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-system-id="${escapeHtml(sys.id)}"
+            title="${escapeHtml(sys.title)}"
+            class="system-launch-link glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm hover:border-blue-500/40 active:scale-[0.98] transition-all group"
           >
             <div class="flex items-center gap-3 min-w-0">
-              <div class="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-tr ${sys.color} flex items-center justify-center text-white text-sm shadow-md group-hover:scale-105 transition-transform">
+              <div class="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-tr ${sys.color} flex items-center justify-center text-white text-sm shadow-md group-hover:scale-105 transition-transform" aria-hidden="true">
                 <i class="${sys.icon}"></i>
               </div>
               <div class="truncate">
                 <h4 class="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-blue-500 transition-colors">
-                  ${sys.title}
+                  ${escapeHtml(sys.title)}
                 </h4>
                 <div class="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                   <span class="text-amber-500 font-semibold">${count}x dibuka</span>
-                  <span>&bull;</span>
-                  <span class="truncate">${sys.badge}</span>
+                  <span aria-hidden="true">&bull;</span>
+                  <span class="truncate">${escapeHtml(sys.badge)}</span>
                 </div>
               </div>
             </div>
             <span class="shrink-0 h-8 px-3 rounded-lg bg-blue-600 group-hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all">
               <span>Buka</span>
-              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
             </span>
           </a>
         `;
@@ -1271,129 +1476,77 @@
     }
 
     // ==========================================
-    // TOAST NOTIFICATION
+    // RENDER SYSTEMS
     // ==========================================
-    let toastTimeout = null;
-    function showToast(message, iconClass) {
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastMsg.textContent = message;
-      toastIcon.className = `fa-solid ${iconClass} text-lg`;
-      toast.classList.remove("translate-y-20", "opacity-0");
-      toast.classList.add("translate-y-0", "opacity-100");
-      
-      toastTimeout = setTimeout(() => {
-        toast.classList.remove("translate-y-0", "opacity-100");
-        toast.classList.add("translate-y-20", "opacity-0");
-      }, 2600);
-    }
-
-    // ==========================================
-    // LIVE CLOCK & CALENDAR
-    // ==========================================
-    function updateClock() {
-      const now = new Date();
-      const timeFormatter = new Intl.DateTimeFormat("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-      });
-      const dateFormatter = new Intl.DateTimeFormat("id-ID", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      });
-
-      const clockEl = document.getElementById("live-clock");
-      const dateEl = document.getElementById("live-date");
-      if (clockEl) clockEl.textContent = `${timeFormatter.format(now)} WIB`;
-      if (dateEl) dateEl.textContent = dateFormatter.format(now);
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    // ==========================================
-    // FILTER & APP LAUNCHER RENDER ENGINE
-    // ==========================================
-    function getFilteredSystems() {
-      return SYSTEMS_DATA.filter(sys => {
-        if (currentRole !== "all" && !sys.allowedRoles.includes(currentRole)) {
-          return false;
-        }
-
-        if (currentCategory !== "all" && sys.category !== currentCategory) {
-          return false;
-        }
-
-        return true;
-      });
-    }
-
     function renderSystems() {
+      const accessible = getAccessibleSystems();
       const items = getFilteredSystems();
-      const accessibleRoleItems = SYSTEMS_DATA.filter(s => currentRole === "all" || s.allowedRoles.includes(currentRole));
-      
+
       const metricEl = document.getElementById("metric-accessible");
-      if (metricEl) metricEl.textContent = accessibleRoleItems.length;
+      if (metricEl) metricEl.textContent = String(accessible.length);
 
       if (items.length === 0) {
         gridEl.innerHTML = "";
         tableBodyEl.innerHTML = "";
         emptyStateEl.classList.remove("hidden");
+        if (searchQuery.trim()) {
+          if (emptyStateIcon) emptyStateIcon.className = "fa-solid fa-magnifying-glass";
+          if (emptyStateText) {
+            emptyStateText.textContent = `Tidak ada modul yang cocok dengan pencarian "${searchQuery.trim()}".`;
+          }
+        } else {
+          if (emptyStateIcon) emptyStateIcon.className = "fa-solid fa-folder-open";
+          if (emptyStateText) {
+            emptyStateText.textContent = "Modul tidak tersedia dalam divisi ini atau kategori yang dipilih.";
+          }
+        }
         return;
       }
 
       emptyStateEl.classList.add("hidden");
 
-      if (viewMode === "grid") {
+      if (getEffectiveViewMode() === "grid") {
         gridEl.innerHTML = items.map(sys => {
           const clicks = clickStats[sys.id] || 0;
           return `
-            <a 
-              href="${sys.url}" 
-              ${isPwaMode() ? '' : 'target="_blank" rel="noopener noreferrer"'} 
-              onclick="handleSystemLaunch(event, '${sys.url}', '${sys.id}')"
-              class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col items-center sm:items-stretch text-center sm:text-left justify-between transition-all duration-200 relative group shadow-sm hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer select-none"
+            <a
+              href="${escapeHtml(sys.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-system-id="${escapeHtml(sys.id)}"
+              class="system-launch-link glass-card rounded-2xl p-4 sm:p-5 flex flex-col items-center sm:items-stretch text-center sm:text-left justify-between transition-all duration-200 relative group shadow-sm hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer select-none"
             >
               <div class="w-full flex flex-col items-center sm:items-stretch">
-                <!-- App Icon & Badge Row -->
                 <div class="flex flex-col sm:flex-row items-center sm:items-start justify-center sm:justify-between gap-2.5 sm:gap-3 mb-3 sm:mb-4">
-                  <!-- Ikon Besar ala Smartphone App Launcher di HP (56px), Proporsional di Desktop (52px) -->
-                  <div class="h-14 w-14 sm:h-[52px] sm:w-[52px] rounded-2xl bg-gradient-to-tr ${sys.color} flex items-center justify-center text-white text-2xl sm:text-xl shadow-lg shadow-blue-900/15 ring-1 ring-white/20 group-hover:scale-105 transition-transform duration-300">
+                  <div class="h-14 w-14 sm:h-[52px] sm:w-[52px] rounded-2xl bg-gradient-to-tr ${sys.color} flex items-center justify-center text-white text-2xl sm:text-xl shadow-lg shadow-blue-900/15 ring-1 ring-white/20 group-hover:scale-105 transition-transform duration-300" aria-hidden="true">
                     <i class="${sys.icon}"></i>
                   </div>
-
                   <span class="px-2.5 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60">
-                    ${sys.badge}
+                    ${escapeHtml(sys.badge)}
                   </span>
                 </div>
 
-                <!-- Judul Sistem -->
-                <h2 class="text-xs sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2 sm:line-clamp-1 leading-snug">
-                  ${sys.title}
+                <h2 title="${escapeHtml(sys.title)}" class="text-xs sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2 sm:line-clamp-1 leading-snug">
+                  ${escapeHtml(sys.title)}
                 </h2>
-                
-                <!-- Metadata Kategori (Khusus Desktop agar HP tetap bersih ala Launcher) -->
+
                 <div class="hidden sm:flex items-center gap-2 mt-1 mb-3">
-                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${sys.categoryLabel}</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">${escapeHtml(sys.categoryLabel)}</span>
                   ${clicks > 0 ? `
-                    <span class="text-slate-400 dark:text-slate-600 text-[10px]">&bull;</span>
+                    <span class="text-slate-400 dark:text-slate-600 text-[10px]" aria-hidden="true">&bull;</span>
                     <span class="text-[10px] text-amber-500 font-semibold">${clicks}x dibuka</span>
-                  ` : ''}
+                  ` : ""}
                 </div>
 
-                <!-- Deskripsi Lengkap (Khusus Desktop) -->
-                <p class="hidden sm:block text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-5 line-clamp-3">
-                  ${sys.description}
+                <p title="${escapeHtml(sys.description)}" class="hidden sm:block text-xs text-slate-600 dark:text-slate-300 leading-relaxed mb-5 line-clamp-3">
+                  ${escapeHtml(sys.description)}
                 </p>
               </div>
 
-              <!-- Footer Aksi Utama (Full-Width Clean CTA) -->
               <div class="w-full mt-3 sm:mt-0 pt-2.5 sm:pt-3.5 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-center">
                 <span class="w-full inline-flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-3 rounded-xl bg-blue-600/10 group-hover:bg-blue-600 text-blue-600 dark:text-blue-400 group-hover:text-white text-[11px] sm:text-xs font-semibold transition-all duration-200">
                   <span>Buka Sistem</span>
-                  <i class="fa-solid fa-arrow-up-right-from-square text-[9px] sm:text-[10px]"></i>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[9px] sm:text-[10px]" aria-hidden="true"></i>
                 </span>
               </div>
             </a>
@@ -1406,33 +1559,32 @@
             <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
               <td class="py-3 px-4">
                 <div class="flex items-center gap-3">
-                  <div class="h-9 w-9 shrink-0 rounded-xl bg-gradient-to-tr ${sys.color} flex items-center justify-center text-white text-xs shadow-sm">
+                  <div class="h-9 w-9 shrink-0 rounded-xl bg-gradient-to-tr ${sys.color} flex items-center justify-center text-white text-xs shadow-sm" aria-hidden="true">
                     <i class="${sys.icon}"></i>
                   </div>
-                  <div>
-                    <div class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      <span>${sys.title}</span>
-                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 font-normal">${sys.badge}</span>
-                      ${clicks > 0 ? `<span class="text-[10px] text-amber-500 font-medium">(${clicks}x)</span>` : ''}
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 dark:text-white flex items-center flex-wrap gap-2">
+                      <span>${escapeHtml(sys.title)}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700/60 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 font-normal">${escapeHtml(sys.badge)}</span>
+                      ${clicks > 0 ? `<span class="text-[10px] text-amber-500 font-medium">(${clicks}x)</span>` : ""}
                     </div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400">${sys.categoryLabel}</div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(sys.categoryLabel)}</div>
                   </div>
                 </div>
               </td>
-
-              <td class="py-3 px-4 hidden md:table-cell text-xs text-slate-600 dark:text-slate-400 max-w-md truncate">
-                ${sys.description}
+              <td class="py-3 px-4 hidden md:table-cell text-xs text-slate-600 dark:text-slate-400 max-w-md truncate" title="${escapeHtml(sys.description)}">
+                ${escapeHtml(sys.description)}
               </td>
-
               <td class="py-3 px-4 text-center">
-                <a 
-                  href="${sys.url}" 
-                  ${isPwaMode() ? '' : 'target="_blank" rel="noopener noreferrer"'} 
-                  onclick="handleSystemLaunch(event, '${sys.url}', '${sys.id}')"
-                  class="py-1.5 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all"
+                <a
+                  href="${escapeHtml(sys.url)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-system-id="${escapeHtml(sys.id)}"
+                  class="system-launch-link py-1.5 px-3.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all whitespace-nowrap"
                 >
                   <span>Buka Sistem</span>
-                  <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[9px]" aria-hidden="true"></i>
                 </a>
               </td>
             </tr>
@@ -1443,78 +1595,90 @@
 
     function resetFilters() {
       currentCategory = "all";
+      searchQuery = "";
+      if (searchInput) searchInput.value = "";
+      updateSearchClearBtn();
       renderCategoryFilters();
       renderSystems();
     }
 
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeRoleModal();
-        closeMasterUnlockModal();
-      }
-    });
+    // ==========================================
+    // TOAST NOTIFICATION
+    // ==========================================
+    function showToast(message, iconClass) {
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastMsg.textContent = message;
+      toastIcon.className = `fa-solid ${iconClass} text-lg shrink-0`;
+      toast.classList.remove("translate-y-20", "opacity-0");
+      toast.classList.add("translate-y-0", "opacity-100");
 
-    document.getElementById("role-modal").addEventListener("click", (e) => {
-      if (e.target.id === "role-modal") closeRoleModal();
-    });
-
-    document.getElementById("master-unlock-modal").addEventListener("click", (e) => {
-      if (e.target.id === "master-unlock-modal") closeMasterUnlockModal();
-    });
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove("translate-y-0", "opacity-100");
+        toast.classList.add("translate-y-20", "opacity-0");
+      }, 2600);
+    }
 
     // ==========================================
-    // PWA REGISTRATION
+    // LIVE CLOCK (Dikunci ke WIB / Asia/Jakarta)
+    // ==========================================
+    const wibTimeFormatter = new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false
+    });
+    const wibDateFormatter = new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+
+    function updateClock() {
+      const now = new Date();
+      const clockEl = document.getElementById("live-clock");
+      const dateEl = document.getElementById("live-date");
+      if (clockEl) clockEl.textContent = `${wibTimeFormatter.format(now)} WIB`;
+      if (dateEl) dateEl.textContent = wibDateFormatter.format(now);
+    }
+
+    // ==========================================
+    // HARD REFRESH / SYNC PORTAL
+    // ==========================================
+    async function hardRefreshPortal() {
+      const icon = document.getElementById("refresh-portal-icon");
+      if (icon) icon.classList.add("animate-spin", "text-blue-500");
+      showToast("Menyinkronkan modul terbaru...", "fa-arrows-rotate fa-spin text-blue-400");
+
+      try {
+        if ("caches" in window) {
+          const cacheNames = await caches.keys();
+          await Promise.all(cacheNames.map(name => caches.delete(name)));
+        }
+        if ("serviceWorker" in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(registrations.map(reg => reg.update().catch(() => {})));
+        }
+      } catch (e) {} finally {
+        setTimeout(() => {
+          window.location.reload();
+        }, 350);
+      }
+    }
+
+    // ==========================================
+    // PWA REGISTRATION (File fisik sw.js & manifest.webmanifest)
     // ==========================================
     function setupPWA() {
-      const manifest = {
-        name: "AP Systems",
-        short_name: "AP Systems",
-        description: "Pusat Akses Sistem & Aplikasi Adi Pranata",
-        start_url: window.location.origin + "/",
-        scope: "/",
-        display: "standalone",
-        background_color: "#030712",
-        theme_color: "#2563eb",
-        icons: [
-          {
-            src: "https://placehold.co/192x192/2563eb/ffffff?text=APS",
-            sizes: "192x192",
-            type: "image/png"
-          },
-          {
-            src: "https://placehold.co/512x512/2563eb/ffffff?text=APS",
-            sizes: "512x512",
-            type: "image/png"
-          }
-        ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
-      const manifestUrl = URL.createObjectURL(manifestBlob);
-      const manifestLink = document.createElement("link");
-      manifestLink.rel = "manifest";
-      manifestLink.href = manifestUrl;
-      document.head.appendChild(manifestLink);
-
-      if ("serviceWorker" in navigator) {
-        const swScript = `
-          const CACHE_NAME = 'aps-cache-v3';
-          self.addEventListener('install', (e) => self.skipWaiting());
-          self.addEventListener('activate', (e) => self.clients.claim());
-          self.addEventListener('fetch', (e) => {
-            e.respondWith(
-              fetch(e.request).catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        const swBlob = new Blob([swScript], { type: "application/javascript" });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
+      if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          // Diamkan jika sw.js belum diunggah bersama index.html
+        });
       }
 
-      let deferredPrompt = null;
       const installBtn = document.getElementById("pwa-install-btn");
-      
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredPrompt = e;
@@ -1534,6 +1698,7 @@
             }
             deferredPrompt = null;
             installBtn.classList.add("hidden");
+            installBtn.classList.remove("inline-flex");
           } else {
             showToast("Gunakan menu browser untuk 'Tambahkan ke Layar Utama'", "fa-circle-info text-blue-400");
           }
@@ -1542,16 +1707,167 @@
     }
 
     // ==========================================
+    // EVENT BINDINGS (Event Delegation)
+    // ==========================================
+    function bindEvents() {
+      document.getElementById("brand-title")?.addEventListener("click", handleBrandSecretTap);
+      document.getElementById("role-switch-btn")?.addEventListener("click", openRoleModal);
+      document.getElementById("master-lock-btn")?.addEventListener("click", lockMasterSession);
+      document.getElementById("refresh-portal-btn")?.addEventListener("click", hardRefreshPortal);
+      document.getElementById("scroll-top-btn")?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      document.getElementById("reset-filters-btn")?.addEventListener("click", resetFilters);
+      resetStatsBtn?.addEventListener("click", handleResetStatsClick);
+
+      themeToggleBtn?.addEventListener("click", () => {
+        const isDark = document.documentElement.classList.contains("dark");
+        setTheme(isDark ? "light" : "dark");
+      });
+
+      viewGridBtn?.addEventListener("click", () => setViewMode("grid"));
+      viewTableBtn?.addEventListener("click", () => setViewMode("table"));
+
+      document.getElementById("close-master-modal-btn")?.addEventListener("click", () => closeModal(masterModal));
+      document.getElementById("close-role-modal-btn")?.addEventListener("click", () => closeModal(roleModal));
+      document.getElementById("toggle-pin-btn")?.addEventListener("click", togglePinVisibility);
+      document.getElementById("copy-active-role-link-btn")?.addEventListener("click", () => copyRoleLink(currentRole));
+
+      document.getElementById("master-pin-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        submitMasterPin();
+      });
+
+      masterModal?.addEventListener("click", (e) => {
+        if (e.target === masterModal) closeModal(masterModal);
+      });
+      roleModal?.addEventListener("click", (e) => {
+        if (e.target === roleModal) closeModal(roleModal);
+      });
+
+      // Delegated clicks for dynamically rendered elements
+      document.getElementById("role-badge-container")?.addEventListener("click", (e) => {
+        if (e.target.closest('[data-action="open-role-modal"]')) {
+          openRoleModal();
+        }
+      });
+
+      document.getElementById("role-option-list")?.addEventListener("click", (e) => {
+        const copyBtn = e.target.closest('[data-action="copy-role-link"]');
+        if (copyBtn) {
+          copyRoleLink(copyBtn.getAttribute("data-role"));
+          return;
+        }
+        const selectBtn = e.target.closest('[data-action="select-role"]');
+        if (selectBtn) {
+          setRoleFilter(selectBtn.getAttribute("data-role"));
+        }
+      });
+
+      document.getElementById("category-filters")?.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cat-btn");
+        if (!btn) return;
+        currentCategory = btn.getAttribute("data-cat") || "all";
+        renderCategoryFilters();
+        renderSystems();
+      });
+
+      // Click tracking via event delegation
+      const handleLaunchDelegation = (e) => {
+        const link = e.target.closest(".system-launch-link");
+        if (!link) return;
+        const id = link.getAttribute("data-system-id");
+        registerSystemClick(id);
+      };
+      gridEl?.addEventListener("click", handleLaunchDelegation);
+      tableBodyEl?.addEventListener("click", handleLaunchDelegation);
+      frequentGridEl?.addEventListener("click", handleLaunchDelegation);
+
+      // Search input
+      searchInput?.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        updateSearchClearBtn();
+        renderSystems();
+      });
+
+      searchClearBtn?.addEventListener("click", () => {
+        searchQuery = "";
+        if (searchInput) {
+          searchInput.value = "";
+          searchInput.focus();
+        }
+        updateSearchClearBtn();
+        renderSystems();
+      });
+
+      // Keyboard shortcuts: "/" focuses search, "Escape" closes modals or clears search
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!roleModal.classList.contains("hidden")) {
+            closeModal(roleModal);
+          } else if (!masterModal.classList.contains("hidden")) {
+            closeModal(masterModal);
+          } else if (searchQuery) {
+            searchQuery = "";
+            if (searchInput) searchInput.value = "";
+            updateSearchClearBtn();
+            renderSystems();
+          }
+          return;
+        }
+
+        if (
+          e.key === "/" &&
+          document.activeElement !== searchInput &&
+          roleModal.classList.contains("hidden") &&
+          masterModal.classList.contains("hidden") &&
+          !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)
+        ) {
+          e.preventDefault();
+          searchInput?.focus();
+        }
+      });
+
+      // Responsive view-mode sync on resize without clobbering user's desktop preference
+      let resizeTimer = null;
+      let lastEffectiveMode = getEffectiveViewMode();
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          const nextMode = getEffectiveViewMode();
+          if (nextMode !== lastEffectiveMode) {
+            lastEffectiveMode = nextMode;
+            applyViewModeUI();
+            renderSystems();
+          }
+        }, 120);
+      });
+    }
+
+    // ==========================================
     // INITIALIZATION
     // ==========================================
-    window.onload = function() {
+    function initApp() {
+      const versionBadge = document.getElementById("app-version-badge");
+      if (versionBadge) versionBadge.textContent = APP_VERSION;
+
+      const footerYear = document.getElementById("footer-year");
+      if (footerYear) footerYear.textContent = String(new Date().getFullYear());
+
       initTheme();
       initRole();
-      setViewMode(viewMode);
+      applyViewModeUI();
       renderFrequentSection();
       renderSystems();
+      updateClock();
+      setInterval(updateClock, 1000);
+      bindEvents();
       setupPWA();
-    };
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
