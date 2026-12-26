@@ -159,7 +159,7 @@
             >
               Adi Pranata Systems
             </span>
-            <span id="app-version-badge" class="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">v3.3</span>
+            <span id="app-version-badge" class="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 shrink-0">v3.4</span>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5">
             <p class="hidden sm:inline text-xs text-slate-500 dark:text-slate-400 shrink-0">Pusat Akses Sistem Kerja</p>
@@ -565,7 +565,7 @@
     // ==========================================
     // APP CONFIGURATION & REGISTRY
     // ==========================================
-    const APP_VERSION = "v3.3";
+    const APP_VERSION = "v3.4";
     const DEFAULT_LOCKED_ROLE = "storeman";
 
     // Catatan keamanan:
@@ -601,6 +601,11 @@
         label: "Media & Publikasi",
         icon: "fa-solid fa-shapes",
         iconColor: "text-amber-500"
+      },
+      system: {
+        label: "Sistem & Database",
+        icon: "fa-solid fa-database",
+        iconColor: "text-violet-500"
       }
     };
 
@@ -655,7 +660,7 @@
       all: "all"
     };
 
-    // System registry dataset (10 Modul Aktif)
+    // System registry dataset (11 Modul Aktif)
     const SYSTEMS_DATA = [
       {
         id: "bd_converter",
@@ -785,6 +790,19 @@
         color: "from-red-600 to-rose-700",
         badge: "YouTube Media",
         tags: ["pembukuan", "keuangan", "youtube", "dokter unit", "finance", "kas", "media", "adsense"],
+        allowedRoles: ["all"]
+      },
+      {
+        id: "db_monitor",
+        title: "AP Systems DB Monitor",
+        category: "system",
+        categoryLabel: "Sistem & Database",
+        url: "https://adipranata-system.github.io/AP-Systems-DB-Monitor/",
+        description: "Dashboard monitoring status, kesehatan, dan performa database seluruh aplikasi dalam ekosistem AP Systems secara terpusat.",
+        icon: "fa-solid fa-database",
+        color: "from-violet-600 to-indigo-700",
+        badge: "DB Monitor",
+        tags: ["db", "database", "monitor", "monitoring", "ap systems", "status", "server", "sistem"],
         allowedRoles: ["all"]
       }
     ];

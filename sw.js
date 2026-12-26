@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aps-hub-v3.3.1';
+const CACHE_NAME = 'aps-hub-v3.4';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -33,10 +33,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first untuk halaman HTML agar update portal cepat terlihat
-  if (request.mode === 'navigate' || request.headers.get('accept')?.includes('text/html')) {
+  // Network-first untuk HTML & manifest.webmanifest agar update nama/modul PWA langsung terdeteksi
+  const isManifest = url.pathname.endsWith('manifest.webmanifest');
+  if (request.mode === 'navigate' || isManifest || request.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
-      fetch(request)
+      fetch(isManifest ? new Request(request, { cache: 'no-cache' }) : request)
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -44,7 +45,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('./index.html')))
+        .catch(() => caches.match(request).then((cached) => cached || (isManifest ? undefined : caches.match('./index.html'))))
     );
     return;
   }
